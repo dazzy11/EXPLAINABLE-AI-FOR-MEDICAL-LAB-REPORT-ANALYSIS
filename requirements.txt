@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+pydantic
+pillow
+pdfplumber
+pydicom
+torch
+transformers
+accelerate
+bitsandbytes

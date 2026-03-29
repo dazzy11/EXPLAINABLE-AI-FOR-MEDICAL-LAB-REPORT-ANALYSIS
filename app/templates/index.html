@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Medical AI Analyzer</title>
+
+<style>
+
+/* Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+}
+
+/* Main card */
+
+.container{
+  width:500px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(10px);
+  border-radius:16px;
+  padding:35px;
+  color:white;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+h1{
+  text-align:center;
+  margin-bottom:25px;
+  font-weight:600;
+}
+
+/* Labels */
+
+label{
+  font-size:14px;
+  opacity:0.9;
+}
+
+/* Text input */
+
+input[type="text"]{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  border:none;
+  border-radius:8px;
+  outline:none;
+  font-size:14px;
+}
+
+/* File upload */
+
+input[type="file"]{
+  margin-top:10px;
+  width:100%;
+  color:white;
+}
+
+/* Button */
+
+button{
+  width:100%;
+  margin-top:20px;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  font-size:15px;
+  font-weight:500;
+  background:linear-gradient(90deg,#00c6ff,#0072ff);
+  color:white;
+  cursor:pointer;
+  transition:all 0.3s ease;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 15px rgba(0,0,0,0.4);
+}
+
+/* Result box */
+
+.result-box{
+  margin-top:25px;
+}
+
+.result-box h2{
+  font-size:18px;
+  margin-bottom:10px;
+}
+
+pre{
+  background:rgba(0,0,0,0.35);
+  padding:15px;
+  border-radius:10px;
+  max-height:250px;
+  overflow:auto;
+  font-size:13px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Medical AI Analyzer</h1>
+
+<label>Patient Name</label>
+<input type="text" id="name" placeholder="Enter patient name"/>
+
+<br><br>
+
+<label>Upload Medical Reports / Images</label>
+<input type="file" id="files" multiple/>
+
+<button onclick="analyze()">Analyze</button>
+
+<div class="result-box">
+
+<h2>Analysis Result</h2>
+
+<div id="analysis"></div>
+
+</div>
+
+</div>
+
+<script>
+
+async function analyze(){
+
+ const name = document.getElementById("name").value
+ const files = document.getElementById("files").files
+
+ const formData = new FormData()
+ formData.append("name", name)
+
+ for (let file of files){
+   formData.append("files", file)
+ }
+
+ const response = await fetch("/analyze",{
+   method:"POST",
+   body:formData
+ })
+
+ const data = await response.json()
+
+ renderResult(data)
+}
+
+function list(title, items){
+
+ if(!items || items.length===0) return ""
+
+ let html = `<h3>${title}</h3><ul>`
+
+ items.forEach(i=>{
+  html += `<li>${i}</li>`
+ })
+
+ html += "</ul>"
+
+ return html
+}
+
+function renderResult(data){
+
+ const container = document.getElementById("analysis")
+
+ if(data.error){
+    container.innerHTML = `<p>${data.error}</p>`
+    return
+ }
+
+ let html = `
+
+ <h3>Patient</h3>
+ <p>${data.patient_name}</p>
+
+ ${list("Observations", data.observations)}
+
+ ${list("Possible Abnormalities", data.abnormalities)}
+
+ ${list("Potential Conditions", data.possible_conditions)}
+
+ <h3>Risk Level</h3>
+ <p>${data.risk_level}</p>
+
+ ${list("Recommended Tests", data.recommended_tests)}
+
+ ${list("Recommended Follow Up", data.recommended_follow_up)}
+
+ <h3>Confidence</h3>
+ <p>${data.confidence}</p>
+
+ `
+
+ container.innerHTML = html
+}
+
+</script>
+
+</body>
+</html>
